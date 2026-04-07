@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Properties — DFW</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --linen:#f6f0e8;--cream:#fdfaf6;--white:#ffffff;
+  --sand:#ece3d6;--sand2:#e0d4c4;--bark:#c4a882;
+  --text:#26180c;--text2:#5a4030;--muted:#9e8468;
+  --terra:#bf6b45;--terra-dim:rgba(191,107,69,.07);
+  --sage:#4f7a5e;
+  --warn:#b85050;--warn-dim:rgba(184,80,80,.08);
+  --font-serif:'Cormorant Garant',Georgia,serif;
+  --font-sans:'Jost',sans-serif;
+  --shadow:0 2px 16px rgba(38,24,12,.07);
+  --shadow-lg:0 8px 48px rgba(38,24,12,.13);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--linen);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.018'/%3E%3C/svg%3E");}
+
+/* HEADER */
+.hdr{background:var(--cream);border-bottom:1px solid var(--sand);position:sticky;top:0;z-index:200;}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:18px 36px 14px;}
+.hdr-left h1{font-family:var(--font-serif);font-size:24px;font-weight:500;color:var(--text);letter-spacing:.02em;font-style:italic;}
+.hdr-left h1 em{font-style:normal;color:var(--terra)}
+.hdr-sub{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* TAB STRIP */
+.tab-strip{display:flex;align-items:center;justify-content:space-between;padding:0 36px;border-top:1px solid var(--sand);}
+.tab-group{display:flex;}
+.tab-btn{padding:10px 26px;font-family:var(--font-sans);font-size:12px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;border:none;background:transparent;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .17s;}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--terra);border-bottom-color:var(--terra);}
+.tab-controls{display:flex;align-items:center;gap:8px;padding:6px 0;}
+
+/* SYNC */
+.sync-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;background:var(--bark);transition:background .3s}
+.sync-dot.connected{background:var(--sage)}
+.sync-dot.syncing{background:var(--terra);animation:pulse .8s infinite}
+.sync-dot.error{background:var(--warn)}
+.sync-label{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* BUTTONS */
+.btn{padding:7px 18px;border-radius:2px;font-size:12px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:1px solid var(--sand2);background:transparent;color:var(--text2);font-family:var(--font-sans);transition:all .18s;}
+.btn:hover{border-color:var(--terra);color:var(--terra)}
+.btn-fill{background:var(--terra);color:var(--white);border-color:var(--terra)}
+.btn-fill:hover{background:#a85c3a;color:var(--white)}
+.btn-danger{border-color:var(--warn);color:var(--warn)}
+.btn-danger:hover{background:var(--warn-dim)}
+.btn-sm{padding:5px 13px;font-size:11px}
+.btn-ghost{border-color:transparent;color:var(--muted)}
+.btn-ghost:hover{border-color:var(--sand2);color:var(--text2)}
+.sort-group{display:flex;align-items:center;gap:4px}
+.sort-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.sort-btn{padding:4px 11px;border-radius:2px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--font-sans);transition:all .15s;}
+.sort-btn:hover{color:var(--terra)}
+.sort-btn.active{border-color:var(--terra);color:var(--terra);background:var(--terra-dim)}
+
+/* MAIN */
+.main{max-width:1200px;margin:0 auto;padding:28px 36px 60px}
+
+/* STATS */
+.stats-row{display:flex;gap:0;margin-bottom:28px;border:1px solid var(--sand);border-radius:3px;background:var(--white);overflow:hidden;}
+.stat{flex:1;padding:14px 20px;text-align:center;border-right:1px solid var(--sand)}
+.stat:last-child{border-right:none}
+.stat-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.stat-val{font-family:var(--font-serif);font-size:22px;color:var(--terra);font-weight:500}
+
+/* ADD PANEL */
+.add-panel{display:none;background:var(--white);border:1px solid var(--sand);border-radius:3px;padding:28px;margin-bottom:24px;box-shadow:var(--shadow)}
+.add-panel.open{display:block}
+.add-panel h3{font-family:var(--font-serif);font-size:20px;font-weight:500;font-style:italic;color:var(--text);margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;margin-bottom:16px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fg input,.fg select,.fg textarea{padding:8px 11px;border-radius:2px;border:1px solid var(--sand);background:var(--cream);color:var(--text);font-size:13px;font-family:var(--font-sans);transition:border-color .15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--terra);background:var(--white)}
+.form-actions{display:flex;gap:10px}
+
+/* TABLE */
+.tbl-wrap{background:var(--white);border:1px solid var(--sand);border-radius:3px;overflow:hidden;overflow-x:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:860px}
+thead tr{border-bottom:1px solid var(--sand)}
+th{padding:12px 16px;text-align:left;font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;font-family:var(--font-sans);background:var(--cream)}
+td{padding:13px 16px;border-bottom:1px solid var(--sand);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .12s;cursor:pointer}
+tbody tr:hover td{background:var(--terra-dim)}
+
+/* RANK */
+.rank-in{width:44px;padding:5px 6px;border:none;border-bottom:1px solid var(--sand);background:transparent;color:var(--muted);font-size:14px;font-family:var(--font-serif);text-align:center;font-weight:500;transition:all .15s;border-radius:0}
+.rank-in:focus{outline:none;border-color:var(--terra);color:var(--terra)}
+.rank-in.has-val{color:var(--terra);border-color:var(--terra);font-size:16px}
+
+/* COMMENT */
+.cmnt{width:100%;min-width:140px;padding:5px 0;border:none;border-bottom:1px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-family:var(--font-sans);resize:none;height:28px;transition:all .2s;font-style:italic}
+.cmnt:hover{border-color:var(--sand)}
+.cmnt:focus{outline:none;border-color:var(--terra);height:52px;color:var(--text)}
+.cmnt.has-val{color:var(--text2);border-color:var(--sand)}
+
+/* PROP NAME */
+.prop-name{font-family:var(--font-serif);font-size:15px;font-weight:500;color:var(--text);cursor:pointer;line-height:1.3}
+.prop-name:hover{color:var(--terra)}
+.prop-city{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:.03em}
+.type-house{color:var(--sage);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.type-apartment{color:#5a7a9e;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.type-condo{color:var(--terra);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.type-duplex{color:#7a5a9e;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.status-dot{display:inline-flex;align-items:center;gap:5px;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.dot-available{background:var(--sage)}
+.dot-pending{background:var(--terra)}
+.price-main{font-family:var(--font-serif);font-size:15px;font-weight:500;color:var(--terra)}
+.price-fee{font-size:10px;color:var(--warn);letter-spacing:.04em;display:block;margin-top:1px}
+
+/* OVERLAY + CARD */
+.overlay{display:none;position:fixed;inset:0;background:rgba(38,24,12,.45);z-index:1000;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px)}
+.overlay.open{display:flex}
+.card{background:var(--white);border-radius:4px;width:100%;max-width:660px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:fadeUp .22s ease}
+.card::-webkit-scrollbar{width:4px}
+.card::-webkit-scrollbar-track{background:var(--cream)}
+.card::-webkit-scrollbar-thumb{background:var(--sand2);border-radius:2px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card-img{width:100%;height:210px;object-fit:cover;display:block}
+.card-img-ph{width:100%;height:160px;background:var(--linen);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-bottom:1px solid var(--sand)}
+.card-img-ph span{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.img-bar{display:flex;align-items:center;gap:8px;padding:8px 24px;background:var(--linen);border-bottom:1px solid var(--sand)}
+.img-bar label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.img-bar input{flex:1;padding:5px 10px;border-radius:2px;border:1px solid var(--sand);background:var(--white);color:var(--text);font-size:12px;font-family:var(--font-sans)}
+.img-bar input:focus{outline:none;border-color:var(--terra)}
+.card-hdr{padding:24px 28px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card-hdr h2{font-family:var(--font-serif);font-size:26px;font-weight:500;color:var(--text);line-height:1.2;margin-bottom:4px}
+.card-hdr-sub{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.card-body{padding:20px 28px 24px}
+.price-row{display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-top:1px solid var(--sand);border-bottom:1px solid var(--sand);margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.card-price{font-family:var(--font-serif);font-size:34px;font-weight:500;color:var(--terra)}
+.card-price span{font-size:15px;color:var(--muted);font-weight:400}
+.link-row{display:flex;gap:6px;align-items:center}
+.link-row input{width:210px;padding:6px 10px;border-radius:2px;border:1px solid var(--sand);background:var(--cream);color:var(--text);font-size:11px;font-family:var(--font-sans)}
+.link-row input:focus{outline:none;border-color:var(--terra)}
+.qs-row{display:flex;gap:0;margin-bottom:28px;border:1px solid var(--sand);border-radius:2px;overflow:hidden}
+.qs{flex:1;padding:12px 10px;text-align:center;border-right:1px solid var(--sand)}
+.qs:last-child{border-right:none}
+.qs-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.qs-val{font-family:var(--font-serif);font-size:17px;color:var(--text);font-weight:500}
+.cs{margin-bottom:24px}
+.cs-head{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--bark);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.cs-head::after{content:'';flex:1;height:1px;background:var(--sand)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.di-label{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.di-val{font-size:13px;color:var(--text2);line-height:1.4}
+.fee-line{font-size:11px;color:var(--warn);margin-top:4px;font-style:italic}
+.highlights{display:flex;flex-wrap:wrap;gap:6px}
+.hl{padding:4px 12px;border-radius:30px;border:1px solid var(--sand2);font-size:11px;color:var(--text2);background:var(--cream);letter-spacing:.02em}
+.notes-text{font-size:13px;color:var(--text2);line-height:1.7;font-style:italic}
+.card-field{display:flex;flex-direction:column;gap:6px}
+.card-field label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card-field input,.card-field textarea{padding:8px 12px;border-radius:2px;border:1px solid var(--sand);background:var(--cream);color:var(--text);font-size:13px;font-family:var(--font-sans)}
+.card-field input:focus,.card-field textarea:focus{outline:none;border-color:var(--terra);background:var(--white)}
+.card-field textarea{resize:vertical;height:70px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card-footer{padding:16px 28px;border-top:1px solid var(--sand);display:flex;justify-content:space-between;align-items:center}
+.loading{text-align:center;padding:60px;color:var(--muted);font-family:var(--font-serif);font-style:italic;font-size:18px}
+
+body::-webkit-scrollbar{width:6px}
+body::-webkit-scrollbar-track{background:var(--linen)}
+body::-webkit-scrollbar-thumb{background:var(--bark);border-radius:3px}
+@media(max-width:680px){
+  .hdr-top{flex-direction:column;align-items:flex-start;gap:10px;padding:14px 18px 12px}
+  .tab-strip{padding:0 18px;flex-wrap:wrap;gap:6px}
+  .main{padding:18px 14px 40px}
+  .stats-row{flex-wrap:wrap}
+  .stat{min-width:45%;border-right:none;border-bottom:1px solid var(--sand)}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="hdr-left">
+      <h1>Property <em>Search</em></h1>
+      <div class="hdr-sub" id="hdrSub">DFW · Connecting...</div>
+    </div>
+    <div class="hdr-right">
+      <span class="sync-label"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Connecting</span></span>
+    </div>
+  </div>
+  <div class="tab-strip">
+    <div class="tab-group">
+      <button class="tab-btn active" id="tab-houses" onclick="switchTab('houses')">Houses</button>
+      <button class="tab-btn" id="tab-apartments" onclick="switchTab('apartments')">Apartments</button>
+    </div>
+    <div class="tab-controls">
+      <div class="sort-group">
+        <span class="sort-label">Sort</span>
+        <button class="sort-btn active" id="so-rank" onclick="setSort('rank')">Rank</button>
+        <button class="sort-btn" id="so-price" onclick="setSort('price')">Price ↑</button>
+        <button class="sort-btn" id="so-priced" onclick="setSort('price-d')">Price ↓</button>
+        <button class="sort-btn" id="so-sqft" onclick="setSort('sqft')">Sqft</button>
+      </div>
+      <button class="btn btn-sm" onclick="toggleAdd()">+ Add</button>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+  <div class="stats-row" id="statsRow"></div>
+
+  <div class="add-panel" id="addPanel">
+    <h3 id="addPanelTitle">Add a House</h3>
+    <div class="form-grid">
+      <div class="fg" style="grid-column:span 2"><label>Street Address *</label><input id="fa-addr" placeholder="123 Main St"></div>
+      <div class="fg"><label>City *</label><input id="fa-city" placeholder="Dallas"></div>
+      <div class="fg"><label>State</label><input id="fa-state" value="TX"></div>
+      <div class="fg"><label>Zip</label><input id="fa-zip"></div>
+      <div class="fg"><label>Type</label><select id="fa-type"><option>House</option><option>Apartment</option><option>Condo</option><option>Duplex</option></select></div>
+      <div class="fg"><label>Rent Min</label><input id="fa-pmin" type="number" placeholder="2000"></div>
+      <div class="fg"><label>Rent Max (if range)</label><input id="fa-pmax" type="number" placeholder="optional"></div>
+      <div class="fg"><label>Beds</label><input id="fa-beds" type="number"></div>
+      <div class="fg"><label>Baths</label><input id="fa-baths" type="number"></div>
+      <div class="fg"><label>Sqft</label><input id="fa-sqft" type="number"></div>
+      <div class="fg"><label>Garage</label><input id="fa-garage" placeholder="2-car"></div>
+      <div class="fg"><label>Pets</label><select id="fa-pets"><option value="true">Yes</option><option value="false">No</option><option value="null">Unknown</option></select></div>
+      <div class="fg"><label>Status</label><select id="fa-status"><option>Available</option><option>Pending</option></select></div>
+      <div class="fg"><label>Year Built</label><input id="fa-year" type="number"></div>
+      <div class="fg"><label>Neighborhood</label><input id="fa-hood"></div>
+      <div class="fg" style="grid-column:span 2"><label>Additional Fees</label><input id="fa-fees" placeholder="e.g. $200/mo mandatory"></div>
+      <div class="fg" style="grid-column:span 3"><label>Notes</label><textarea id="fa-notes" style="height:56px;resize:vertical"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-fill" onclick="addProperty()">Add Property</button>
+      <button class="btn" onclick="toggleAdd()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:58px">#</th>
+        <th>Property</th>
+        <th style="width:90px">Type</th>
+        <th style="width:120px">Rent / Mo</th>
+        <th style="width:80px">Bed · Bath</th>
+        <th style="width:80px">Sq Ft</th>
+        <th style="width:100px">Garage</th>
+        <th style="width:52px">Pets</th>
+        <th style="width:100px">Status</th>
+        <th>Notes</th>
+      </tr></thead>
+      <tbody id="propBody"><tr><td colspan="10" class="loading">Connecting to database...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="card" id="modalCard"></div>
+</div>
+
+<script>
+// ─── FIREBASE ─────────────────────────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyACs9UfE-s3aegcZIczqWheJ9Abg-7gGrg",
+  authDomain: "house-hunt-ri-brode.firebaseapp.com",
+  databaseURL: "https://house-hunt-ri-brode-default-rtdb.firebaseio.com",
+  projectId: "house-hunt-ri-brode",
+  storageBucket: "house-hunt-ri-brode.firebasestorage.app",
+  messagingSenderId: "914147773829",
+  appId: "1:914147773829:web:fbe4cb29c404869f7e88ec"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const REFS = {
+  houses:     db.ref('househunt'),
+  apartments: db.ref('househunt_apts')
+};
+
+// ─── BASE DATA: HOUSES ────────────────────────────────────────────────────────
+const BASE_HOUSES = [
+  {id:'colchester',address:'3136 Colchester Dr',city:'Farmers Branch',state:'TX',zip:'75234',type:'House',pMin:2300,pMax:2300,beds:3,baths:2,sqftMin:1140,sqftMax:1140,lotSqft:7797,garage:'1-car',pets:true,petDeposit:null,petRent:null,status:'Pending',yearBuilt:1956,neighborhood:'Johnston Park',schoolDistrict:null,flooring:'Laminate',kitchen:'Updated cabinets, granite countertops, farmhouse sink',appliances:'Refrigerator, oven, microwave, washer & dryer',climate:'Central A/C',utilities:'Not specified',deposit:null,leaseMin:null,additionalFees:null,agent:'Stephanie Bauer',brokerage:'Allie Beth Allman & Associates',notes:'Near Farmers Branch Rec Center (gym, waterpark, lazy river, pool). Dining room, utility room, recreation room. Near Brookhaven Country Club.',highlights:['Washer/dryer included','Granite countertops','Large lot','Pet friendly']},
+  {id:'elestado',address:'15825 El Estado Dr',city:'Dallas',state:'TX',zip:'75248',type:'Duplex',pMin:2200,pMax:2350,beds:3,baths:2,sqftMin:1500,sqftMax:1500,lotSqft:null,garage:'2-car',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:null,neighborhood:'Far North Dallas',schoolDistrict:'Richardson ISD',flooring:'LVP (wood-look)',kitchen:'Stainless steel range, refrigerator, dishwasher',appliances:'Range, refrigerator, dishwasher',climate:'Central heat & air, ceiling fans',utilities:'Tenant pays all; lawn care required',deposit:2350,leaseMin:12,additionalFees:null,agent:'Solomon Park (property manager)',brokerage:null,notes:'PRICING CONFLICT: header shows $2,200, lease details state $2,350 — verify before applying. 2025 full renovation. Private fenced backyard with patio. Walking distance to Mimosa Park.',highlights:['2025 full renovation','Private backyard','2-car garage','Richardson ISD']},
+  {id:'graywood',address:'8815 Graywood Dr',city:'Dallas',state:'TX',zip:'75243',type:'House',pMin:2800,pMax:2800,beds:3,baths:2,sqftMin:1167,sqftMax:1167,lotSqft:8146,garage:'2-car attached',pets:true,petDeposit:300,petRent:null,status:'Available',yearBuilt:1959,neighborhood:'Northwood Estates, Lake Highlands',schoolDistrict:null,flooring:'Wood throughout',kitchen:'Eat-in, brand-new appliances',appliances:'Brand new',climate:'Newer HVAC',utilities:'Tenant pays all + grounds care + insurance',deposit:null,leaseMin:12,additionalFees:null,agent:'Julie Acuna',brokerage:'Keller Williams Central',notes:'New roof, new exterior paint, widened front steps, premium privacy fence. Sprinkler system. Large landscaped backyard. Available March 13, 2026.',highlights:['Wood floors throughout','New roof','Sprinkler system','2-car garage']},
+  {id:'elkgrove',address:'2611 Elk Grove Rd',city:'Carrollton',state:'TX',zip:null,type:'House',pMin:2545,pMax:2545,beds:3,baths:2,sqftMin:1632,sqftMax:1632,lotSqft:8276,garage:'2-car driveway',pets:null,petDeposit:null,petRent:null,status:'Available',yearBuilt:1972,neighborhood:'Northeast Carrollton',schoolDistrict:null,flooring:'LVP (main), carpet (bedrooms)',kitchen:'Stainless steel appliances',appliances:'Stainless steel',climate:'Not specified',utilities:'Not specified',deposit:null,leaseMin:null,additionalFees:'$175/mo pool service + $25/mo smart home = $200/mo mandatory. Effective ~$2,745/mo.',agent:null,brokerage:null,notes:'Private in-ground pool. Covered patio. Rent reduced 1.9% on March 19, 2026. Self-guided tours available.',highlights:['Private in-ground pool','Covered patio','1,632 sqft','Recent price cut']},
+  {id:'sbend',address:'2956 S Bend Dr',city:'Dallas',state:'TX',zip:'75229',type:'House',pMin:2800,pMax:2800,beds:3,baths:2,sqftMin:1820,sqftMax:1820,lotSqft:null,garage:'2-car',pets:true,petDeposit:500,petRent:50,status:'Available',yearBuilt:1994,neighborhood:'Westhollow',schoolDistrict:null,flooring:'New tile (first floor)',kitchen:'Not specified',appliances:'Not specified',climate:'Not specified',utilities:'Tenant pays all',deposit:null,leaseMin:12,additionalFees:'Pet: $500 deposit + $50/mo pet rent',agent:null,brokerage:null,notes:'Detached garden home with loft. Fireplace. Remodeled primary bath — soaking tub, glass shower. Stone patio. Listed at $2,950 on March 22 before returning to $2,800.',highlights:['Largest sqft on list','Loft','Remodeled primary bath','Fireplace','Stone patio']},
+  {id:'scottsdale',address:'705 Scottsdale Dr',city:'Richardson',state:'TX',zip:'75080',type:'House',pMin:2595,pMax:2595,beds:3,baths:2,sqftMin:1631,sqftMax:1631,lotSqft:null,garage:'2-car',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:null,neighborhood:'Richardson Heights',schoolDistrict:null,flooring:'Wood-look',kitchen:'Galley, electric cooktop, dishwasher, refrigerator',appliances:'Electric cooktop, dishwasher, refrigerator, washer & dryer',climate:'Not specified',utilities:'Not specified',deposit:null,leaseMin:null,additionalFees:'Optional: $45/mo Resident Benefits Package',agent:'McCaw Property Management',brokerage:null,notes:'Dedicated laundry room, washer & dryer provided. Fenced backyard. Deposit alternative available for eligible tenants.',highlights:['Washer/dryer included','2-car garage','Fenced backyard','Deposit alternative']},
+  {id:'oberlin',address:'12238 Oberlin Dr',city:'Dallas',state:'TX',zip:'75243',type:'House',pMin:1995,pMax:1995,beds:3,baths:2,sqftMin:1347,sqftMax:1347,lotSqft:8233,garage:'Not specified',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:1957,neighborhood:'Lake Highlands',schoolDistrict:null,flooring:'LVP throughout',kitchen:'Stainless steel, 5-burner stovetop, extensive counter space',appliances:'Stainless steel (W/D connections, not included)',climate:'Central A/C',utilities:'Not specified',deposit:null,leaseMin:null,additionalFees:null,agent:null,brokerage:null,notes:'Lowest price on list. Open floorplan, abundant natural light. Large walk-in closet in primary. Large fenced yard.',highlights:['Lowest price on list','5-burner stovetop','Large fenced yard','Open floorplan']},
+  {id:'whitehall',address:'3810 Whitehall Dr',city:'Dallas',state:'TX',zip:'75229',type:'House',pMin:2400,pMax:2400,beds:2,baths:1,sqftMin:1200,sqftMax:1200,lotSqft:16553,garage:'None (alley)',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:1940,neighborhood:'Midway Hills',schoolDistrict:null,flooring:'Dark-stained hardwood',kitchen:'Quartz countertops, gas range, dishwasher, refrigerator, copper sink',appliances:'Gas range, dishwasher, refrigerator, washer & dryer',climate:'Not specified',utilities:'Not specified',deposit:null,leaseMin:null,additionalFees:null,agent:null,brokerage:null,notes:'Originally purchased at the 1936 Dallas Centennial Exposition. Guest house behind a Victorian property. Wood-burning fireplace. Sunroom/home office. Vintage hardware. 0.38-acre lot, mature trees, wood deck. Rent recently reduced $100.',highlights:['Historic 1940 home','Wood-burning fireplace','Gas range','Sunroom','0.38-acre lot','W/D included']},
+];
+
+// ─── BASE DATA: APARTMENTS ────────────────────────────────────────────────────
+const BASE_APTS = [
+  {id:'brisbane',address:'7333 Valley View Ln #101',city:'Dallas',state:'TX',zip:'75240',type:'Apartment',pMin:2400,pMax:2400,beds:2,baths:2.5,sqftMin:1214,sqftMax:1214,lotSqft:null,garage:'2-car, epoxy floors',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:null,neighborhood:'North Dallas',schoolDistrict:null,flooring:'Not specified',kitchen:'Not specified',appliances:'Fridge, washer, dryer included',climate:'Not specified',utilities:'Water included',deposit:null,leaseMin:null,additionalFees:null,agent:null,brokerage:null,notes:'Really nice interior, two story, 2-car garage is ideal. Fridge, washer, dryer, and water bill all included.',highlights:['2-car garage','W/D included','Water included','Two-story']},
+  {id:'mcfarlin',address:'3434 McFarlin Blvd Apt D',city:'Dallas',state:'TX',zip:'75205',type:'Apartment',pMin:2800,pMax:2800,beds:2,baths:1,sqftMin:1100,sqftMax:1100,lotSqft:null,garage:'1 covered spot',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:1970,neighborhood:'University Park',schoolDistrict:null,flooring:'LVP, tile in bath',kitchen:'Gas stovetop, wall oven, refrigerator',appliances:'Gas stovetop, wall oven, refrigerator (free onsite laundry)',climate:'Central A/C',utilities:'Not specified',deposit:null,leaseMin:null,additionalFees:null,agent:null,brokerage:'Professionally managed',notes:'6-plex building. Split bedrooms, open living/dining. Walking distance to SMU, Highland Park Middle School, Snider Plaza. Photos are of similar unit.',highlights:['University Park','Near SMU','Gas stovetop','Free onsite laundry']},
+  {id:'beltway',address:'4067 Beltway Dr #2558',city:'Addison',state:'TX',zip:'75001',type:'Condo',pMin:2140,pMax:2140,beds:2,baths:2,sqftMin:1448,sqftMax:1448,lotSqft:null,garage:'Garage included',pets:null,petDeposit:null,petRent:null,status:'Available',yearBuilt:null,neighborhood:'Addison',schoolDistrict:null,flooring:'Hardwood',kitchen:'Granite countertops, stainless steel appliances',appliances:'Stainless steel (W/D included or hookups)',climate:'Not specified',utilities:'Not specified',deposit:null,leaseMin:12,additionalFees:null,agent:null,brokerage:null,notes:'Fitness center, coworking space. Open floor plan, walk-in closets, private patio/balcony. Income req: 3.5x rent ($7,490/mo). Min credit 575. Photos are stock — request video tour.',highlights:['Best $/sqft on list','Coworking space','Fitness center','Private balcony']},
+  {id:'hazel',address:'13100 Noel Rd',city:'Dallas',state:'TX',zip:'75240',type:'Apartment',pMin:1378,pMax:2886,beds:null,baths:null,sqftMin:478,sqftMax:1161,lotSqft:null,garage:'Not specified',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:2023,neighborhood:'North Dallas / Galleria',schoolDistrict:null,flooring:'Not specified',kitchen:'Not specified',appliances:'Not specified',climate:'Not specified',utilities:'Not specified',deposit:null,leaseMin:null,additionalFees:null,agent:null,brokerage:null,notes:'Hazel by the Galleria. Studio–2BR (478–1,161 sqft). 13+ floor plans. Rooftop resort pool, co-working space, fitness center. Up to 6 weeks free on new leases.',highlights:['Newest building (2023)','Rooftop pool','Up to 6 weeks free','Galleria area']},
+  {id:'phoenix',address:'5755 Phoenix Dr Apt A',city:'Dallas',state:'TX',zip:'75231',type:'Condo',pMin:2200,pMax:2200,beds:2,baths:2,sqftMin:981,sqftMax:981,lotSqft:null,garage:'2 covered spots',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:null,neighborhood:'Vickery',schoolDistrict:null,flooring:'Luxury flooring (2026 reno)',kitchen:'Quartz countertops, GE appliances (2026)',appliances:'GE appliances, in-unit washer & dryer',climate:'New HVAC (2026)',utilities:'Not specified',deposit:1500,leaseMin:null,additionalFees:null,agent:'Jacquelyn Austin',brokerage:'Compass RE Texas LLC',notes:'2026 full renovation. Decorative fireplace. Built-in study desk. Large private fenced backyard with covered porch. $1,000 off first month. Near NorthPark Mall, SMU, DART Rail, Presbyterian Hospital.',highlights:['2026 renovation','$1,000 off first month','In-unit W/D','Private backyard','Near DART']},
+  {id:'fiori',address:'3990 Vitruvian Way',city:'Addison',state:'TX',zip:'75001',type:'Apartment',pMin:1535,pMax:2962,beds:null,baths:null,sqftMin:620,sqftMax:1450,lotSqft:null,garage:'Parking garage',pets:true,petDeposit:null,petRent:null,status:'Available',yearBuilt:2013,neighborhood:'Vitruvian Park, Addison',schoolDistrict:null,flooring:'Hardwood',kitchen:'Granite countertops, stainless steel appliances',appliances:'Stainless steel',climate:'Not specified',utilities:'Not specified',deposit:null,leaseMin:null,additionalFees:null,agent:null,brokerage:'UDR',notes:'Fiori on Vitruvian Park. 1–3BR (620–1,450 sqft). 9-ft ceilings, California Closets. Penthouse lounge, infinity pool, fire pit courtyard, fitness center, wine storage. Dale Chihuly artwork. Creek access. Not gated.',highlights:['Luxury complex','Infinity pool','Vitruvian Park access','Wine storage']},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const emptyState = () => ({rankings:{}, comments:{}, images:{}, links:{}, custom:[], deleted:[]});
+let states = { houses: emptyState(), apartments: emptyState() };
+let sortMode = 'rank';
+let activeTab = 'houses';
+let isWriting = { houses: false, apartments: false };
+let writeTimers = { houses: null, apartments: null };
+
+function currentBase(){ return activeTab === 'houses' ? BASE_HOUSES : BASE_APTS; }
+function currentState(){ return states[activeTab]; }
+
+// ─── SYNC STATUS ─────────────────────────────────────────────────────────────
+function setSyncStatus(status){
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  dot.className = 'sync-dot ' + status;
+  label.textContent = {connected:'Live', syncing:'Saving...', error:'Error'}[status] || 'Connecting';
+}
+
+// ─── FIREBASE LISTENERS ───────────────────────────────────────────────────────
+REFS.houses.on('value', snap => {
+  if(isWriting.houses) return;
+  const data = snap.val();
+  if(data) states.houses = {rankings:data.rankings||{},comments:data.comments||{},images:data.images||{},links:data.links||{},custom:data.custom||[],deleted:data.deleted||[]};
+  if(activeTab==='houses'){ setSyncStatus('connected'); renderTable(); updateSubtitle(); }
+});
+REFS.apartments.on('value', snap => {
+  if(isWriting.apartments) return;
+  const data = snap.val();
+  if(data) states.apartments = {rankings:data.rankings||{},comments:data.comments||{},images:data.images||{},links:data.links||{},custom:data.custom||[],deleted:data.deleted||[]};
+  if(activeTab==='apartments'){ setSyncStatus('connected'); renderTable(); updateSubtitle(); }
+});
+db.ref('.info/connected').on('value', snap => { if(!snap.val()) setSyncStatus('error'); });
+
+function saveState(){
+  const tab = activeTab;
+  if(writeTimers[tab]) clearTimeout(writeTimers[tab]);
+  writeTimers[tab] = setTimeout(() => {
+    isWriting[tab] = true;
+    setSyncStatus('syncing');
+    REFS[tab].set(JSON.parse(JSON.stringify(states[tab]))).then(() => {
+      isWriting[tab] = false; setSyncStatus('connected');
+    }).catch(() => { isWriting[tab] = false; setSyncStatus('error'); });
+  }, 400);
+}
+
+// ─── TAB SWITCH ───────────────────────────────────────────────────────────────
+function switchTab(tab){
+  if(tab === activeTab) return;
+  activeTab = tab;
+  document.getElementById('tab-houses').classList.toggle('active', tab==='houses');
+  document.getElementById('tab-apartments').classList.toggle('active', tab==='apartments');
+  document.getElementById('addPanelTitle').textContent = tab==='houses' ? 'Add a House' : 'Add an Apartment';
+  document.getElementById('addPanel').classList.remove('open');
+  renderTable();
+  updateSubtitle();
+}
+
+function updateSubtitle(){
+  const n = getAll().length;
+  const label = activeTab==='houses' ? 'Houses' : 'Apartments';
+  document.getElementById('hdrSub').textContent = `DFW · ${n} ${label} · Live`;
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function getAll(){
+  const s = currentState(); const base = currentBase();
+  return [...base.filter(p=>!s.deleted.includes(p.id)), ...s.custom];
+}
+function fmtPrice(p){ return p.pMin===p.pMax ? '$'+p.pMin.toLocaleString() : '$'+p.pMin.toLocaleString()+'–$'+p.pMax.toLocaleString(); }
+function fmtBeds(p){ return p.beds===null ? '—' : p.beds+' · '+p.baths; }
+function fmtSqft(p){ if(!p.sqftMin) return '—'; return p.sqftMin===p.sqftMax||!p.sqftMax ? p.sqftMin.toLocaleString() : p.sqftMin.toLocaleString()+'–'+p.sqftMax.toLocaleString(); }
+function typeClass(t){ return {House:'type-house',Apartment:'type-apartment',Condo:'type-condo',Duplex:'type-duplex'}[t]||'type-house'; }
+
+// ─── SORT ─────────────────────────────────────────────────────────────────────
+function setSort(mode){
+  sortMode = mode;
+  ['rank','price','price-d','sqft'].forEach(m => document.getElementById('so-'+m)?.classList.toggle('active', m===mode));
+  renderTable();
+}
+function sorted(){
+  const all = getAll(); const r = currentState().rankings;
+  if(sortMode==='rank'){
+    const ranked = all.filter(p=>r[p.id]!==undefined&&r[p.id]!=='').sort((a,b)=>Number(r[a.id])-Number(r[b.id]));
+    return [...ranked, ...all.filter(p=>r[p.id]===undefined||r[p.id]==='')];
+  }
+  if(sortMode==='price') return [...all].sort((a,b)=>a.pMin-b.pMin);
+  if(sortMode==='price-d') return [...all].sort((a,b)=>b.pMin-a.pMin);
+  if(sortMode==='sqft') return [...all].sort((a,b)=>(b.sqftMin||0)-(a.sqftMin||0));
+  return all;
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderTable(){
+  const body = document.getElementById('propBody');
+  const props = sorted();
+  const s = currentState();
+  if(!props.length){ body.innerHTML='<tr><td colspan="10" class="loading">No properties yet. Use + Add to add one.</td></tr>'; renderStats([]); return; }
+  body.innerHTML = props.map(p => {
+    const rank = s.rankings[p.id] ?? '';
+    const comment = s.comments[p.id] ?? '';
+    const fee = p.additionalFees ? `<span class="price-fee">+ fees</span>` : '';
+    return `<tr onclick="openCardFrom(event,'${p.id}')">
+      <td onclick="event.stopPropagation()">
+        <input class="rank-in${rank!==''?' has-val':''}" type="number" min="1" max="99" value="${rank}" placeholder="—"
+          onchange="setRank('${p.id}',this.value)" oninput="this.className='rank-in'+(this.value?' has-val':'')">
+      </td>
+      <td>
+        <div class="prop-name" onclick="event.stopPropagation();openCard('${p.id}')">${p.address}</div>
+        <div class="prop-city">${p.city}, ${p.state}${p.zip?' '+p.zip:''}</div>
+      </td>
+      <td><span class="${typeClass(p.type)}">${p.type}</span></td>
+      <td><span class="price-main">${fmtPrice(p)}</span>${fee}</td>
+      <td style="font-size:13px;color:var(--text2)">${fmtBeds(p)}</td>
+      <td style="font-size:13px;color:var(--text2)">${fmtSqft(p)}</td>
+      <td style="font-size:12px;color:var(--text2)">${p.garage||'—'}</td>
+      <td style="text-align:center">${p.pets===true?'<span style="color:var(--sage)">✓</span>':p.pets===false?'<span style="color:var(--warn)">✗</span>':'<span style="color:var(--muted)">—</span>'}</td>
+      <td><span class="status-dot"><span class="dot ${p.status==='Pending'?'dot-pending':'dot-available'}"></span>${p.status}</span></td>
+      <td onclick="event.stopPropagation()">
+        <textarea class="cmnt${comment?' has-val':''}" placeholder="Add note..." onchange="setComment('${p.id}',this.value)">${comment}</textarea>
+      </td>
+    </tr>`;
+  }).join('');
+  renderStats(props);
+}
+
+function renderStats(props){
+  const s = currentState();
+  const fixed = props.filter(p=>p.pMin===p.pMax).map(p=>p.pMin);
+  const ranked = props.filter(p=>s.rankings[p.id]!==undefined&&s.rankings[p.id]!=='').length;
+  const minP = fixed.length ? Math.min(...fixed) : 0;
+  const maxP = fixed.length ? Math.max(...fixed) : 0;
+  const avgP = fixed.length ? Math.round(fixed.reduce((a,b)=>a+b,0)/fixed.length) : 0;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat"><div class="stat-label">Properties</div><div class="stat-val">${props.length}</div></div>
+    <div class="stat"><div class="stat-label">Ranked</div><div class="stat-val">${ranked} / ${props.length}</div></div>
+    <div class="stat"><div class="stat-label">Price Range</div><div class="stat-val" style="font-size:17px">$${minP.toLocaleString()} – $${maxP.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-label">Avg Rent</div><div class="stat-val">$${avgP.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-label">${activeTab==='houses'?'Houses':'Apts & Condos'}</div><div class="stat-val">${props.length}</div></div>`;
+}
+
+// ─── RANK / COMMENT ───────────────────────────────────────────────────────────
+function setRank(id, val){
+  if(val==='') delete currentState().rankings[id]; else currentState().rankings[id]=Number(val);
+  saveState();
+  if(sortMode==='rank') renderTable();
+}
+function setComment(id, val){
+  if(val.trim()==='') delete currentState().comments[id]; else currentState().comments[id]=val;
+  saveState();
+}
+
+// ─── PLAYER CARD ──────────────────────────────────────────────────────────────
+function openCardFrom(e, id){
+  if(['INPUT','TEXTAREA','BUTTON','A','SELECT'].includes(e.target.tagName)) return;
+  openCard(id);
+}
+function openCard(id){
+  const p = getAll().find(x=>x.id===id); if(!p) return;
+  const s = currentState();
+  const img = s.images[id]||'';
+  const link = s.links[id]||'';
+  const rank = s.rankings[id]??'';
+  const comment = s.comments[id]??'';
+  const imgSection = img
+    ? `<img class="card-img" src="${img}" alt="${p.address}" onerror="this.style.display='none';document.getElementById('iph').style.display='flex'">`
+    : `<div class="card-img-ph" id="iph"><span style="font-size:32px">${activeTab==='houses'?'🏠':'🏢'}</span><span>No image yet</span></div>`;
+  const fee = p.additionalFees ? `<div class="fee-line">⚠ ${p.additionalFees}</div>` : '';
+  document.getElementById('modalCard').innerHTML = `
+    ${imgSection}
+    <div class="img-bar">
+      <label>Image URL</label>
+      <input id="img-in" value="${img}" placeholder="Right-click listing photo → Copy Image Address" onchange="setImage('${id}',this.value)">
+      <button class="btn btn-sm" onclick="applyImg('${id}')">Set</button>
+    </div>
+    <div class="card-hdr">
+      <div><h2>${p.address}</h2><div class="card-hdr-sub">${p.city}, ${p.state}${p.zip?' '+p.zip:''} · ${p.neighborhood||''}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="card-body">
+      <div class="price-row">
+        <div><div class="card-price">${fmtPrice(p)}<span> / mo</span></div>${fee}</div>
+        <div class="link-row">
+          <input id="link-in" value="${link}" placeholder="Paste listing URL..." onchange="setLink('${id}',this.value)">
+          <button class="btn btn-sm${link?' btn-fill':''}" onclick="openLink('${id}')">↗ View</button>
+        </div>
+      </div>
+      <div class="qs-row">
+        <div class="qs"><div class="qs-label">Beds</div><div class="qs-val">${p.beds??'—'}</div></div>
+        <div class="qs"><div class="qs-label">Baths</div><div class="qs-val">${p.baths??'—'}</div></div>
+        <div class="qs"><div class="qs-label">Sqft</div><div class="qs-val">${fmtSqft(p)}</div></div>
+        <div class="qs"><div class="qs-label">Year</div><div class="qs-val">${p.yearBuilt||'—'}</div></div>
+        <div class="qs"><div class="qs-label">Garage</div><div class="qs-val" style="font-size:13px">${p.garage||'—'}</div></div>
+        <div class="qs"><div class="qs-label">Pets</div><div class="qs-val" style="font-size:18px">${p.pets===true?'✓':p.pets===false?'✗':'—'}</div></div>
+        <div class="qs"><div class="qs-label">Status</div><div class="qs-val" style="font-size:12px;color:${p.status==='Pending'?'var(--terra)':'var(--sage)'}">${p.status}</div></div>
+      </div>
+      <div class="cs"><div class="cs-head">Financials</div>
+        <div class="detail-grid">
+          <div><div class="di-label">Deposit</div><div class="di-val">${p.deposit?'$'+p.deposit.toLocaleString():'Not specified'}</div></div>
+          <div><div class="di-label">Lease Min</div><div class="di-val">${p.leaseMin?p.leaseMin+' months':'Not specified'}</div></div>
+          <div><div class="di-label">Pet Deposit</div><div class="di-val">${p.petDeposit?'$'+p.petDeposit.toLocaleString():'None'}</div></div>
+          <div><div class="di-label">Pet Rent</div><div class="di-val">${p.petRent?'$'+p.petRent+'/mo':'None'}</div></div>
+          <div><div class="di-label">Utilities</div><div class="di-val">${p.utilities||'Not specified'}</div></div>
+          <div><div class="di-label">School District</div><div class="di-val">${p.schoolDistrict||'Not specified'}</div></div>
+        </div>
+      </div>
+      <div class="cs"><div class="cs-head">Interior</div>
+        <div class="detail-grid">
+          <div><div class="di-label">Flooring</div><div class="di-val">${p.flooring||'Not specified'}</div></div>
+          <div><div class="di-label">Year Built</div><div class="di-val">${p.yearBuilt||'Not specified'}</div></div>
+          <div><div class="di-label">Kitchen</div><div class="di-val">${p.kitchen||'Not specified'}</div></div>
+          <div><div class="di-label">Appliances</div><div class="di-val">${p.appliances||'Not specified'}</div></div>
+          <div><div class="di-label">Climate</div><div class="di-val">${p.climate||'Not specified'}</div></div>
+          <div><div class="di-label">Lot Size</div><div class="di-val">${p.lotSqft?p.lotSqft.toLocaleString()+' sqft':'Not specified'}</div></div>
+        </div>
+      </div>
+      ${p.notes?`<div class="cs"><div class="cs-head">Notes</div><div class="notes-text">${p.notes}</div></div>`:''}
+      ${p.highlights?.length?`<div class="cs"><div class="cs-head">Highlights</div><div class="highlights">${p.highlights.map(h=>`<span class="hl">${h}</span>`).join('')}</div></div>`:''}
+      ${p.agent||p.brokerage?`<div class="cs"><div class="cs-head">Agent</div><div class="detail-grid">
+        ${p.agent?`<div><div class="di-label">Agent</div><div class="di-val">${p.agent}</div></div>`:''}
+        ${p.brokerage?`<div><div class="di-label">Brokerage</div><div class="di-val">${p.brokerage}</div></div>`:''}
+      </div></div>`:''}
+      <div class="cs"><div class="cs-head">Your Input</div>
+        <div class="two-col">
+          <div class="card-field"><label>Ranking (lower = better)</label>
+            <input type="number" min="1" max="99" value="${rank}" placeholder="—" onchange="setRank('${id}',this.value)">
+          </div>
+          <div class="card-field"><label>Notes</label>
+            <textarea placeholder="Personal notes..." onchange="setComment('${id}',this.value)">${comment}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-danger btn-sm" onclick="deleteProperty('${id}')">Remove Property</button>
+      <button class="btn btn-sm" onclick="closeModal()">Close</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function applyImg(id){ setImage(id, document.getElementById('img-in').value.trim()); openCard(id); }
+function setImage(id,url){ if(!url.trim()) delete currentState().images[id]; else currentState().images[id]=url.trim(); saveState(); }
+function setLink(id,url){ if(!url.trim()) delete currentState().links[id]; else currentState().links[id]=url.trim(); saveState(); }
+function openLink(id){
+  const url = document.getElementById('link-in')?.value || currentState().links[id] || '';
+  setLink(id, url);
+  if(url) window.open(url,'_blank'); else alert('No listing URL saved. Paste one in the field above.');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); renderTable(); }
+function overlayClick(e){ if(e.target===document.getElementById('overlay')) closeModal(); }
+
+// ─── ADD / DELETE ─────────────────────────────────────────────────────────────
+function toggleAdd(){ document.getElementById('addPanel').classList.toggle('open'); }
+
+function addProperty(){
+  const addr = document.getElementById('fa-addr').value.trim();
+  const city = document.getElementById('fa-city').value.trim();
+  if(!addr||!city){ alert('Address and city are required.'); return; }
+  const pMin = Number(document.getElementById('fa-pmin').value)||0;
+  const pMaxRaw = document.getElementById('fa-pmax').value;
+  const id = 'custom_'+Date.now();
+  currentState().custom.push({
+    id, address:addr, city,
+    state: document.getElementById('fa-state').value||'TX',
+    zip: document.getElementById('fa-zip').value||null,
+    type: document.getElementById('fa-type').value,
+    pMin, pMax: pMaxRaw ? Number(pMaxRaw) : pMin,
+    beds: document.getElementById('fa-beds').value ? Number(document.getElementById('fa-beds').value) : null,
+    baths: document.getElementById('fa-baths').value ? Number(document.getElementById('fa-baths').value) : null,
+    sqftMin: Number(document.getElementById('fa-sqft').value)||null,
+    sqftMax: Number(document.getElementById('fa-sqft').value)||null,
+    lotSqft:null,
+    garage: document.getElementById('fa-garage').value||'Not specified',
+    pets: document.getElementById('fa-pets').value==='true'?true:document.getElementById('fa-pets').value==='false'?false:null,
+    petDeposit:null,petRent:null,
+    status: document.getElementById('fa-status').value,
+    yearBuilt: document.getElementById('fa-year').value ? Number(document.getElementById('fa-year').value) : null,
+    neighborhood: document.getElementById('fa-hood').value||null,
+    schoolDistrict:null,flooring:'Not specified',kitchen:'Not specified',
+    appliances:'Not specified',climate:'Not specified',utilities:'Not specified',
+    deposit:null,leaseMin:null,
+    additionalFees: document.getElementById('fa-fees').value||null,
+    agent:null,brokerage:null,
+    notes: document.getElementById('fa-notes').value||'',
+    highlights:[],
+  });
+  saveState(); toggleAdd(); renderTable();
+  ['fa-addr','fa-city','fa-zip','fa-pmin','fa-pmax','fa-beds','fa-baths','fa-sqft','fa-garage','fa-year','fa-hood','fa-fees','fa-notes'].forEach(fid=>{
+    const el=document.getElementById(fid); if(el) el.value=fid==='fa-state'?'TX':'';
+  });
+}
+
+function deleteProperty(id){
+  if(!confirm('Remove this property?')) return;
+  const s = currentState(); const base = currentBase();
+  if(base.find(p=>p.id===id)) s.deleted.push(id);
+  else s.custom = s.custom.filter(p=>p.id!==id);
+  delete s.rankings[id]; delete s.comments[id]; delete s.images[id]; delete s.links[id];
+  saveState(); closeModal();
+}
+</script>
+</body>
+</html>
